@@ -223,8 +223,8 @@ public/photos/, public/sounds/, public/speech/
   Funktion in `engine/gestures.ts`.
 
 ## 7. PWA und Offline
-- Precache: App-Shell, alle 640er und 1280er Fotos, alle Laute und Sprachclips. 1920er per Runtime-Cache
-  (CacheFirst). Precache-Budget ≤ 40 MB.
+- Precache: App-Shell, alle 640er Fotos, das 1280er des ersten Fotos je Tier, alle Laute und
+  Sprachclips. Die übrigen Größen per Runtime-Cache (CacheFirst). Precache-Budget ≤ 40 MB.
 - Manifest: `display: "fullscreen"` mit Fallback `standalone`, Hoch- und Querformat, Icon ohne
   bekannte Figuren.
 - Nach der Installation funktioniert die App vollständig im Flugmodus.
