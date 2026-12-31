@@ -86,7 +86,7 @@ export function Viewer({ animals, index, settings, onClose, onChange }: Props) {
   const photoRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const pointers = useRef(new Map<number, Vec>());
-  const start = useRef<Point | null>(null);
+  const start = useRef<(Point & { id: number }) | null>(null);
   const pinchStart = useRef<{ zoom: Zoom; a: Vec; b: Vec } | null>(null);
   const panFrom = useRef<{ zoom: Zoom; at: Vec } | null>(null);
   const lastTap = useRef<Point | undefined>(undefined);
@@ -206,8 +206,15 @@ export function Viewer({ animals, index, settings, onClose, onChange }: Props) {
       setDrag(null);
       return;
     }
-    if (pointers.current.size === 1) {
-      start.current = { x: event.clientX, y: event.clientY, t: event.timeStamp };
+    // The latest finger makes the gesture: a small child's other hand often rests on the glass.
+    if (pointers.current.size === 1 || !explorer) {
+      setDrag(null);
+      start.current = {
+        id: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        t: event.timeStamp,
+      };
       panFrom.current = isZoomed(zoom) ? { zoom, at: local(event) } : null;
     }
   };
@@ -222,7 +229,7 @@ export function Viewer({ animals, index, settings, onClose, onChange }: Props) {
       return;
     }
     const from = start.current;
-    if (!from) return;
+    if (from?.id !== event.pointerId) return;
     if (panFrom.current) {
       const now = local(event);
       const { zoom: z, at } = panFrom.current;
@@ -245,11 +252,11 @@ export function Viewer({ animals, index, settings, onClose, onChange }: Props) {
       return;
     }
     const from = start.current;
+    if (from?.id !== event.pointerId) return;
     const panned = panFrom.current;
     start.current = null;
     panFrom.current = null;
     setDrag(null);
-    if (!from) return;
     const end = { x: event.clientX, y: event.clientY, t: event.timeStamp };
     const gesture = classify(from, end);
     if (gesture.kind === "tap") onTap(end);
@@ -263,6 +270,7 @@ export function Viewer({ animals, index, settings, onClose, onChange }: Props) {
   const onPointerCancel = (event: React.PointerEvent<HTMLDivElement>) => {
     pointers.current.delete(event.pointerId);
     if (pointers.current.size === 0) pinchStart.current = null;
+    if (start.current?.id !== event.pointerId) return;
     start.current = null;
     panFrom.current = null;
     setDrag(null);
