@@ -87,9 +87,7 @@ export function ParentsArea({ settings, onClose }: Props) {
                 onClick={() => writeSettings({ voice: !settings.voice })}
               >
                 <b>Namen-Knopf {settings.voice ? "an" : "aus"}</b>
-                <span>
-                  Lautsprecher-Knopf im Vollbild, der den Namen sagt. Die Stimme kommt vom Gerät.
-                </span>
+                <span>Lautsprecher-Knopf im Vollbild, der den Namen sagt.</span>
               </button>
               <button
                 type="button"
@@ -97,7 +95,7 @@ export function ParentsArea({ settings, onClose }: Props) {
                 onClick={() => writeSettings({ sounds: !settings.sounds })}
               >
                 <b>Tierlaute {settings.sounds ? "an" : "aus"}</b>
-                <span>Spielt beim Öffnen und Antippen den Laut des Tiers.</span>
+                <span>Noten-Knopf im Vollbild, der den Laut des Tiers spielt.</span>
               </button>
             </div>
             <InstallChoice />
