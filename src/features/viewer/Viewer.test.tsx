@@ -172,4 +172,42 @@ describe("Viewer", () => {
       expect(screen.queryByRole("button", { name: /Tierlaut/ })).not.toBeInTheDocument();
     });
   });
+
+  describe("a hand resting on the tablet", () => {
+    const touch = (pointerId: number, clientX: number) => ({ pointerId, clientX, clientY: 200 });
+    function renderStage() {
+      Element.prototype.setPointerCapture ??= () => {};
+      const onChange = vi.fn<(index: number) => void>();
+      const { container } = render(
+        <Viewer
+          animals={farm}
+          index={0}
+          settings={DEFAULT_SETTINGS}
+          onClose={() => {}}
+          onChange={onChange}
+        />,
+      );
+      return { stage: container.querySelector(".stage")!, onChange };
+    }
+
+    it("does not turn the tap of a second finger into a swipe", () => {
+      const { stage, onChange } = renderStage();
+      fireEvent.pointerDown(stage, touch(1, 50));
+      fireEvent.pointerDown(stage, touch(2, 400));
+      fireEvent.pointerMove(stage, touch(2, 401));
+      expect(screen.getByRole("img", { name: cow.name }).style.transform).toBe("");
+      fireEvent.pointerUp(stage, touch(2, 401));
+      fireEvent.pointerUp(stage, touch(1, 50));
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it("still lets the other hand swipe", () => {
+      const { stage, onChange } = renderStage();
+      fireEvent.pointerDown(stage, touch(1, 50));
+      fireEvent.pointerDown(stage, touch(2, 400));
+      fireEvent.pointerMove(stage, touch(2, 200));
+      fireEvent.pointerUp(stage, touch(2, 200));
+      expect(onChange).toHaveBeenCalledExactlyOnceWith(1);
+    });
+  });
 });
